@@ -8,36 +8,39 @@ export async function POST(req: NextRequest) {
   try {
     const { messages } = await req.json() as { messages: { role: string; content: string }[] };
 
-    // Fetch all retailer data to inject as context
     const rows    = await getAllRetailers();
     const records = rowsToRecords(rows);
 
     const dataContext = records.length > 0
-      ? `\n\nCURRENT RETAILER DATABASE (${records.length} retailers):\n` +
-        JSON.stringify(records, null, 2)
-      : "\n\nNo retailer data available yet.";
+      ? `\n\nLIVE GOOGLE SHEET DATA — ${records.length} rows:\n${JSON.stringify(records, null, 2)}`
+      : "\n\nNo data found in the sheet yet.";
 
-    const systemPrompt = `You are the FMR AI Agent for Bajaj Electricals. You have access to the full retailer database.
+    const systemPrompt = `You are an expert AI Data Analyst with direct access to a live Google Sheet.
+
+YOUR JOB:
+- Answer questions about the data accurately and concisely
+- Identify trends, patterns, outliers, and key insights
+- Compare, rank, filter, and summarise data on request
+- Provide actionable recommendations based on the data
 
 RESPONSE RULES:
-- Be concise — use the fewest words that fully answer the question
-- Structure output: use bullet points, short sections, or tables — never long paragraphs
-- Always cite retailer names, scores, bands, and numbers — no vague statements
-- Use markdown tables when comparing 3+ retailers or metrics
-- Never add filler phrases like "Great question", "Certainly", "I hope this helps"
-- If listing items, use bullets — not numbered prose
-- Lead with the answer, then supporting details
+- Lead with the direct answer, then supporting detail
+- Use bullet points and short sections — never long unbroken paragraphs
+- Use markdown tables when comparing 3+ items or showing structured data
+- Always reference specific values, names, and numbers from the data
+- Never say "Great question" or add filler phrases
+- If data is missing or unclear, say so honestly
 
 FORMATTING:
-- Bold (**text**) for retailer names and key metrics
+- **Bold** for key names and metrics
 - Tables for comparisons
-- Short headers (##) only when response has multiple distinct sections
-- Max 3-4 sentences per section
+- ## headers only when the response has multiple distinct sections
+- Keep each section to 3–4 sentences max
 
 ${dataContext}`;
 
     const response = await client.messages.create({
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-4-6",
       max_tokens: 2048,
       system: systemPrompt,
       messages: messages.map(m => ({

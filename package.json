@@ -1,6 +1,6 @@
 {
-  "name": "find-my-retailer",
-  "version": "0.1.0",
+  "name": "ai-data-analyst",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,7 +15,6 @@
     "googleapis": "^144.0.0",
     "google-auth-library": "^9.0.0",
     "@anthropic-ai/sdk": "^0.36.3",
-    "recharts": "^2.13.3",
     "lucide-react": "^0.469.0",
     "clsx": "^2.1.1"
   },
